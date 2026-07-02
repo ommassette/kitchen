@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chiemsee Kitchen · Regional Soulfood</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Google Fonts: Inter + Luckiest Guy -->
+  <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+  <style>
+    /* ─── ROOT VARIABLES ─── */
+    :root {
+      --bg: #ffffff;
+      --text: #111111;
+      --accent: #d9447a;
+      --accent-dark: #b83a63;
+      --accent-light: #fce8ef;
+      --light-text: rgba(17, 17, 17, 0.6);
+      --border-light: rgba(217, 68, 122, 0.15);
+      --white: #ffffff;
+      --shadow: 0 15px 35px -10px rgba(217, 68, 122, 0.12);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    html,
+    body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5 {
+      font-family: 'Luckiest Guy', cursive;
+      letter-spacing: 0.5px;
+    }
+
+    /* ─── FLOATING SIDE NAVIGATION ─── */
+    .hero-side-nav {
+      position: fixed;
+      left: 50px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      pointer-events: auto;
+    }
+
+    .hero-nav-link {
+      font-family: 'Luckiest Guy', cursive;
+      color: rgba(255, 255, 255, 0.35);
+      text-decoration: none;
+      font-size: 1.25rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      transition: color 0.3s ease, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      transform-origin: left center;
+      display: inline-block;
+    }
+
+    .hero-nav-link:hover,
+    .hero-nav-link.active {
+      color: var(--accent);
+      transform: scale(1.15) translateX(4px);
+      text-shadow: 0 0 15px rgba(217, 68, 122, 0.4);
+    }
+
+    /* ─── GLOBAL VECTOR ART LAYERS ─── */
+    .section-vector {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ─── HERO – IDENTICAL LAYOUT ON ALL SCREENS ─── */
+    .header-placeholder {
+      height: 100vh;
+      width: 100%;
+      position: relative;
+      background: #0a0a0c;
+    }
+
+    .opener-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      background: radial-gradient(circle at center, #1a1518 0%, #0a0a0c 100%);
+      perspective: 1000px;
+    }
+
+    /* Ambient Glow – bigger on mobile */
+    .art-glow {
+      position: absolute;
+      width: min(90vw, 800px);
+      height: min(90vw, 800px);
+      background: radial-gradient(circle, rgba(217, 68, 122, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Lake outline – bigger minimum on mobile */
+    .lake-outline-wrap {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: clamp(300px, 75vw, 1050px);
+      height: auto;
+      z-index: 2;
+      filter: drop-shadow(0 0 25px rgba(217, 68, 122, 0.3));
+      will-change: transform, opacity;
+    }
+
+    .lake-outline-wrap svg {
+      width: 100%;
+      height: auto;
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2.5;
+      stroke-dasharray: 8 4;
+      opacity: 0.35;
+    }
+
+    .lake-outline-secondary {
+      position: absolute;
+      inset: 0;
+      transform: scale(1.03) rotate(1deg);
+      pointer-events: none;
+    }
+
+    .lake-outline-secondary svg {
+      stroke: #ffffff;
+      stroke-width: 1;
+      stroke-dasharray: 4 12;
+      opacity: 0.2;
+    }
+
+    /* Center image – bigger minimum on mobile */
+    .center-pic-wrap {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: clamp(250px, 42vw, 600px);
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      border-radius: clamp(25px, 3vw, 32px);
+      border: clamp(5px, 0.6vw, 6px) solid var(--white);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(217, 68, 122, 0.25);
+      z-index: 3;
+      will-change: transform, opacity;
+    }
+
+    .center-pic-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.4) 100%);
+    }
+
+    .center-pic-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Title – slightly bigger minimum on mobile */
+    .opener-title-wrap {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 4;
+      pointer-events: none;
+      width: 100%;
+      padding: 0 clamp(8px, 2vw, 20px);
+      will-change: transform, top;
+    }
+
+    .opener-title-wrap h1 {
+      font-size: clamp(3.5rem, 9.5vw, 9rem);
+      color: var(--white);
+      line-height: 0.9;
+      text-transform: uppercase;
+      margin: 0;
+      font-weight: 900;
+      letter-spacing: -1px;
+      filter: drop-shadow(0 4px 15px rgba(0, 0, 0, 0.85)) drop-shadow(0 15px 40px rgba(0, 0, 0, 0.9));
+    }
+
+    .opener-title-wrap h1 .accent {
+      color: var(--accent);
+      display: block;
+      font-size: clamp(4.5rem, 13.5vw, 12.5rem);
+      letter-spacing: 2px;
+      filter: drop-shadow(0 0 30px rgba(217, 68, 122, 0.5));
+    }
+
+    /* ─── EVERYTHING BELOW IS UNTOUCHED ─── */
+    /* ─── DAILY UPDATES SECTION ─── */
+    .section-updates {
+      padding: 120px 0;
+      background: var(--accent-light);
+      position: relative;
+      z-index: 15;
+      box-shadow: 0 -20px 40px rgba(0, 0, 0, 0.15);
+      border-top: 5px solid var(--text);
+      overflow: hidden;
+    }
+
+    .vector-menu-left {
+      left: -20px;
+      top: 10%;
+      width: 250px;
+    }
+
+    .vector-menu-right {
+      right: -30px;
+      bottom: 5%;
+      width: 280px;
+    }
+
+    .update-card {
+      background: var(--white);
+      border: 4px solid var(--text);
+      border-radius: 24px;
+      padding: 50px 40px;
+      box-shadow: var(--shadow);
+      position: relative;
+      z-index: 5;
+    }
+
+    .update-card::before {
+      content: '★ TODAY ★';
+      position: absolute;
+      top: -18px;
+      left: 40px;
+      background: var(--accent);
+      color: var(--white);
+      font-family: 'Luckiest Guy', cursive;
+      padding: 6px 20px;
+      border-radius: 12px;
+      font-size: 1rem;
+      letter-spacing: 1px;
+      border: 3px solid var(--text);
+      box-shadow: 0 4px 10px rgba(217, 68, 122, 0.3);
+    }
+
+    .update-menu-item {
+      border-bottom: 2px dashed var(--border-light);
+      padding-bottom: 24px;
+      margin-bottom: 24px;
+      transition: transform 0.3s ease;
+    }
+
+    .update-menu-item:hover {
+      transform: translateX(5px);
+    }
+
+    .update-menu-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+      margin-bottom: 0;
+    }
+
+    .update-price {
+      font-family: 'Luckiest Guy', cursive;
+      color: var(--accent);
+      font-size: 1.6rem;
+      background: var(--accent-light);
+      padding: 4px 14px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+    }
+
+    /* ─── GALLERY SECTION ─── */
+    .section-gallery {
+      padding: 140px 0;
+      background: var(--bg);
+      position: relative;
+      z-index: 15;
+      overflow: hidden;
+    }
+
+    .vector-gallery-top {
+      top: 0;
+      left: 0;
+      width: 100%;
+    }
+
+    .vector-gallery-bottom {
+      bottom: -5px;
+      right: 0;
+      width: 450px;
+    }
+
+    .gallery-title {
+      font-size: 4rem;
+      margin-bottom: 60px;
+      text-align: center;
+      text-transform: uppercase;
+      position: relative;
+      z-index: 5;
+    }
+
+    .gallery-title .accent {
+      color: var(--accent);
+    }
+
+    .gallery-item {
+      position: relative;
+      z-index: 5;
+      overflow: hidden;
+      border-radius: 24px;
+      border: 3px solid var(--text);
+      box-shadow: var(--shadow);
+      margin-bottom: 35px;
+      background: var(--white);
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-10px) scale(1.02);
+    }
+
+    .gallery-img-wrap {
+      width: 100%;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      border-bottom: 3px solid var(--text);
+    }
+
+    .gallery-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .gallery-item:hover .gallery-img-wrap img {
+      transform: scale(1.08);
+    }
+
+    .gallery-info {
+      padding: 30px;
+    }
+
+    .gallery-info h4 {
+      color: var(--accent);
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .gallery-info p {
+      font-size: 1rem;
+      color: var(--light-text);
+      margin: 0;
+      line-height: 1.7;
+    }
+
+    /* ─── CONTACT FOOTER ─── */
+    .footer-contact {
+      background: var(--text);
+      color: rgba(255, 255, 255, 0.80);
+      padding: 120px 0 60px;
+      border-top: 8px solid var(--accent);
+      position: relative;
+      z-index: 15;
+      overflow: hidden;
+    }
+
+    .vector-footer-left {
+      left: -50px;
+      bottom: -50px;
+      width: 380px;
+    }
+
+    .vector-footer-center {
+      top: 10%;
+      left: 45%;
+      width: 220px;
+    }
+
+    .footer-brand {
+      font-family: 'Luckiest Guy', cursive;
+      font-size: 2.5rem;
+      color: var(--white);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+
+    .footer-brand .accent {
+      color: var(--accent);
+    }
+
+    .footer-heading {
+      color: var(--white);
+      font-size: 1.35rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 28px;
+      position: relative;
+      padding-bottom: 10px;
+    }
+
+    .footer-heading::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 40px;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .contact-detail {
+      font-size: 1.05rem;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      line-height: 1.5;
+    }
+
+    .contact-detail i {
+      color: var(--accent);
+      font-size: 1.2rem;
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+
+    .social-icons {
+      margin-top: 28px;
+    }
+
+    .social-icons a {
+      color: var(--accent);
+      font-size: 1.6rem;
+      margin-right: 20px;
+      transition: color 0.3s ease, transform 0.2s ease;
+      display: inline-block;
+    }
+
+    .social-icons a:hover {
+      color: var(--white);
+      transform: scale(1.15);
+    }
+
+    .footer-form {
+      position: relative;
+      z-index: 5;
+    }
+
+    .footer-form .form-control {
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      color: var(--white);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+      transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .footer-form .form-control:focus {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(217, 68, 122, 0.15);
+      color: var(--white);
+    }
+
+    .footer-form .btn-submit {
+      background: var(--accent);
+      color: var(--white);
+      font-family: 'Luckiest Guy', cursive;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 28px;
+      width: 100%;
+      font-size: 1.15rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    }
+
+    .footer-form .btn-submit:hover {
+      background: var(--accent-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(217, 68, 122, 0.3);
+    }
+
+    .footer-map-wrap {
+      width: 100%;
+      height: calc(100% - 40px);
+      min-height: 280px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 3px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      position: relative;
+      z-index: 5;
+    }
+
+    .footer-map-wrap iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 280px;
+      border: 0;
+      filter: grayscale(100%) invert(92%) contrast(105%);
+      display: block;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 40px;
+      margin-top: 80px;
+      font-size: 0.95rem;
+      text-align: center;
+      opacity: 0.5;
+      letter-spacing: 0.5px;
+      position: relative;
+      z-index: 5;
+    }
+
+    /* ─── RESPONSIVE – ONLY SIDE NAV & VECTORS HIDE, HERO LAYOUT UNTOUCHED ─── */
+    @media (max-width: 992px) {
+      .gallery-title {
+        font-size: 3rem;
+      }
+      .footer-contact {
+        padding: 100px 0 50px;
+      }
+      .footer-map-wrap {
+        height: 280px;
+        margin-top: 10px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hero-side-nav {
+        display: none !important;
+      }
+      .section-vector {
+        display: none !important;
+      }
+
+      /* Hero – no overrides for sizes, positions, or transforms.
+         The clamp() values above handle everything automatically. */
+      .section-updates {
+        position: relative !important;
+        z-index: 15 !important;
+        margin-top: 0 !important;
+        box-shadow: 0 -15px 35px rgba(0, 0, 0, 0.5) !important;
+      }
+      .update-card {
+        padding: 35px 20px !important;
+      }
+      .footer-contact {
+        padding: 80px 0 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Left-Side Navigation (hidden on mobile) -->
+  <nav class="hero-side-nav">
+    <a href="#home" class="hero-nav-link active">Home</a>
+    <a href="#menu" class="hero-nav-link">Menü</a>
+    <a href="#gallery" class="hero-nav-link">Momente</a>
+    <a href="#contact" class="hero-nav-link">Kontakt</a>
+  </nav>
+
+  <!-- ─── HERO – EXACT SAME LAYOUT ON ALL SCREENS ─── -->
+  <div class="header-placeholder" id="home">
+    <div class="opener-container">
+
+      <!-- Ambient Glow -->
+      <div class="art-glow"></div>
+
+      <!-- Lake Outline (dual layer) -->
+      <div class="lake-outline-wrap" id="lakeOutline">
+        <svg viewBox="0 0 500 350">
+          <path d="M150,120 Q190,70 260,90 T380,80 T430,150 T390,260 T220,310 T110,240 T80,180 Z M220,160 Q240,140 260,170 T230,210 Z" />
+        </svg>
+        <div class="lake-outline-secondary">
+          <svg viewBox="0 0 500 350">
+            <path d="M150,120 Q190,70 260,90 T380,80 T430,150 T390,260 T220,310 T110,240 T80,180 Z M220,160 Q240,140 260,170 T230,210 Z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Center Image -->
+      <div class="center-pic-wrap" id="centerPic">
+        <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&q=80" alt="Chiemsee Kitchen Atmospheric Architecture View" />
+      </div>
+
+      <!-- Title -->
+      <div class="opener-title-wrap" id="openerTitle">
+        <h1>
+          Chiemsee
+          <span class="accent">Kitchen</span>
+        </h1>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── DAILY UPDATES ─── (unchanged) ─── -->
+  <section class="section-updates" id="menu">
+    <div class="section-vector vector-menu-left">
+      <svg viewBox="0 0 100 200" width="100%" height="100%">
+        <path d="M10,20 Q40,60 20,100 T50,180 M25,70 Q55,60 45,40 M30,120 Q70,120 55,95" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4" opacity="0.25" />
+      </svg>
+    </div>
+    <div class="section-vector vector-menu-right">
+      <svg viewBox="0 0 100 200" width="100%" height="100%">
+        <path d="M90,10 Q50,60 70,120 T30,190 M70,70 Q30,80 40,100" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.2" />
+      </svg>
+    </div>
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="update-card">
+            <h2 class="mb-4 text-uppercase" style="font-size: 2.4rem; letter-spacing: 0.5px;">Heutige Schmankerl</h2>
+            <div class="update-menu-item d-flex justify-content-between align-items-start">
+              <div>
+                <h4 class="mb-1" style="font-size:1.4rem;">Frischer Chiemsee-Saibling</h4>
+                <p class="text-muted m-0">Mit Mandelbutter, Petersilienkartoffeln und einem kleinen Blattsalat aus heimischem Anbau.</p>
+              </div>
+              <span class="update-price">24.50€</span>
+            </div>
+            <div class="update-menu-item d-flex justify-content-between align-items-start">
+              <div>
+                <h4 class="mb-1" style="font-size:1.4rem;">Pfifferling-Rahm mit Knödel</h4>
+                <p class="text-muted m-0">Frische, handgelesene Pfifferlinge in cremiger Kräuter-Rahmsauce mit hausgemachtem Semmelknödel.</p>
+              </div>
+              <span class="update-price">18.90€</span>
+            </div>
+            <div class="update-menu-item d-flex justify-content-between align-items-start">
+              <div>
+                <h4 class="mb-1" style="font-size:1.4rem;">Heidelbeer-Datschi</h4>
+                <p class="text-muted m-0">Frisch aus dem Steinofen serviert mit einer feinen Kugel Bourbon-Vanilleeis.</p>
+              </div>
+              <span class="update-price">6.80€</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── GALLERY ─── (unchanged) ─── -->
+  <section class="section-gallery" id="gallery">
+    <div class="section-vector vector-gallery-top">
+      <svg viewBox="0 0 1440 200" width="100%">
+        <path d="M0,150 L180,80 L360,130 L600,40 L850,120 L1100,60 L1280,140 L1440,90" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="10 5" opacity="0.12" />
+        <path d="M0,170 L220,110 L450,160 L720,80 L980,150 L1440,110" fill="none" stroke="rgba(17,17,17,0.05)" stroke-width="1" stroke-dasharray="4 8" />
+      </svg>
+    </div>
+    <div class="section-vector vector-gallery-bottom">
+      <svg viewBox="0 0 200 200" width="100%">
+        <path d="M20,20 Q120,40 100,120 T180,180" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.15" />
+      </svg>
+    </div>
+    <div class="container">
+      <h2 class="gallery-title">Eindrücke & <span class="accent">Momente</span></h2>
+      <div class="row">
+        <div class="col-md-4">
+          <div class="gallery-item">
+            <div class="gallery-img-wrap">
+              <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80" alt="Culinary Soulfood Showcase Art" />
+            </div>
+            <div class="gallery-info">
+              <h4>Ehrliches Handwerk</h4>
+              <p>Unsere kulinarischen Kreationen entstehen ausschließlich aus erlesenen Zutaten der Chiemgauer Alpenregion.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="gallery-item">
+            <div class="gallery-img-wrap">
+              <img src="https://images.unsplash.com/photo-1559314809-0d155014e29e?w=600&q=80" alt="Beautiful Restaurant Architecture Atmosphere" />
+            </div>
+            <div class="gallery-info">
+              <h4>Urbane Gemütlichkeit</h4>
+              <p>Ein architektonisches Zusammenspiel aus rustikalen Altholz-Elementen und geradlinigem modernem Design.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="gallery-item">
+            <div class="gallery-img-wrap">
+              <img src="https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=600&q=80" alt="Scenic Bavarian Lake Country Landscape" />
+            </div>
+            <div class="gallery-info">
+              <h4>Direkt am Heimatort</h4>
+              <p>Tief verwurzelt in der bayerischen Seenlandschaft transportieren wir das Lebensgefühl des Chiemsees auf den Teller.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CONTACT FOOTER ─── (unchanged) ─── -->
+  <footer class="footer-contact" id="contact">
+    <div class="section-vector vector-footer-left">
+      <svg viewBox="0 0 200 200" width="100%">
+        <circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1.5" stroke-dasharray="6 6" />
+        <circle cx="100" cy="100" r="50" fill="none" stroke="var(--accent)" stroke-width="1" stroke-dasharray="4 4" opacity="0.25" />
+        <path d="M100,10 L100,190 M100,10 L190,100" stroke="rgba(255,255,255,0.03)" stroke-width="1" />
+      </svg>
+    </div>
+    <div class="section-vector vector-footer-center">
+      <svg viewBox="0 0 100 100" width="100%">
+        <path d="M50,0 Q70,30 100,50 Q70,70 50,100 Q30,70 0,50 Q30,30 50,0 Z" fill="none" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 3" opacity="0.15" />
+      </svg>
+    </div>
+    <div class="container">
+      <div class="row g-5 justify-content-between">
+        <div class="col-lg-3 col-md-6">
+          <div class="footer-brand">CHIEMSEE<span class="accent">Kitchen</span></div>
+          <p style="line-height: 1.8; opacity: 0.8; font-size: 0.98rem; margin-top: 16px;">
+            Regionale Küche mit Herz. Kommen Sie spontan vorbei und genießen Sie hausgemachtes Soulfood in ungezwungener Atmosphäre.
+          </p>
+          <div class="social-icons">
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-tripadvisor"></i></a>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <h5 class="footer-heading">Kontakt</h5>
+          <div class="contact-detail">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>Prien am Chiemsee,<br>Deutschland</span>
+          </div>
+          <div class="contact-detail">
+            <i class="fas fa-phone-alt"></i>
+            <span>0152 261 561 57</span>
+          </div>
+          <div class="contact-detail">
+            <i class="fas fa-envelope"></i>
+            <span>hallo@chiemsee-kitchen.de</span>
+          </div>
+          <div class="contact-detail">
+            <i class="fas fa-clock"></i>
+            <span>Mo–Fr 11:30–22:00<br>Sa 10:00–23:00</span>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <h5 class="footer-heading">Nachricht</h5>
+          <form class="footer-form" onsubmit="event.preventDefault(); alert('Nachricht gesendet!');">
+            <input type="text" class="form-control" placeholder="Name" required />
+            <input type="email" class="form-control" placeholder="E-Mail" required />
+            <textarea class="form-control" rows="3" placeholder="Ihre Nachricht..." required></textarea>
+            <button type="submit" class="btn-submit">Senden</button>
+          </form>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <h5 class="footer-heading">Standort</h5>
+          <div class="footer-map-wrap">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2690.2123456789!2d12.3456789!3d47.8901234!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4776e3f4b4b4b4b%3A0x0!2zNDfCsDUzJzI0LjAiTiAxMsKwMjAnMzUuMCJF!5e0!3m2!1sen!2sde!4v1234567890" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        © 2026 Chiemsee Kitchen · Regional Soulfood. Alle Rechte vorbehalten.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scroll transformation – unchanged -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const lakeOutline = document.getElementById('lakeOutline');
+      const centerPic = document.getElementById('centerPic');
+      const openerTitle = document.getElementById('openerTitle');
+      const placeholder = document.querySelector('.header-placeholder');
+      const navLinks = document.querySelectorAll('.hero-nav-link');
+      const sections = document.querySelectorAll('#home, #menu, #gallery, #contact');
+
+      let ticking = false;
+
+      function updateScrollVisuals() {
+        const scrollY = window.scrollY;
+        const maxScroll = window.innerHeight || 800;
+        const progress = Math.min(scrollY / maxScroll, 1);
+
+        placeholder.style.position = 'relative';
+
+        const picScale = 1 - (progress * 0.4);
+        const picY = progress * -80;
+        const picOpacity = 1 - (progress * 1.8);
+
+        centerPic.style.transform =
+          `translate3d(-50%, calc(-50% + ${picY}px), 0) scale3d(${picScale}, ${picScale}, 1)`;
+        centerPic.style.opacity = Math.max(picOpacity, 0);
+
+        const outlineScale = 1 - (progress * 0.62);
+        const outlineY = progress * -290;
+        const outlineOpacity = 0.35 - (progress * 0.25);
+
+        lakeOutline.style.transform =
+          `translate3d(-50%, calc(-50% + ${outlineY}px), 0) scale3d(${outlineScale}, ${outlineScale}, 1)`;
+        lakeOutline.style.opacity = Math.max(outlineOpacity, 0.05);
+
+        const titleScale = 1 - (progress * 0.52);
+        const titleY = progress * -330;
+
+        openerTitle.style.transform =
+          `translate3d(-50%, calc(-50% + ${titleY}px), 0) scale3d(${titleScale}, ${titleScale}, 1)`;
+
+        if (progress >= 0.95) {
+          openerTitle.style.position = 'fixed';
+          openerTitle.style.top = (window.innerWidth <= 768) ? '40px' : '50px';
+        } else {
+          openerTitle.style.position = 'absolute';
+          openerTitle.style.top = '50%';
+        }
+
+        let currentSectionId = "home";
+        sections.forEach(section => {
+          const sectionTop = section.offsetTop;
+          if (scrollY >= sectionTop - 150) {
+            currentSectionId = section.getAttribute('id');
+          }
+        });
+
+        navLinks.forEach(link => {
+          link.classList.remove('active');
+          if (link.getAttribute('href') === `#${currentSectionId}`) {
+            link.classList.add('active');
+          }
+        });
+
+        ticking = false;
+      }
+
+      function requestTick() {
+        if (!ticking) {
+          requestAnimationFrame(updateScrollVisuals);
+          ticking = true;
+        }
+      }
+
+      function resetResponsiveLayout() {
+        centerPic.style.position = 'absolute';
+        centerPic.style.top = '50%';
+        centerPic.style.left = '50%';
+        lakeOutline.style.position = 'absolute';
+        lakeOutline.style.top = '50%';
+        lakeOutline.style.left = '50%';
+        openerTitle.style.position = 'absolute';
+        openerTitle.style.top = '50%';
+        openerTitle.style.left = '50%';
+        requestTick();
+      }
+
+      window.addEventListener('scroll', requestTick, { passive: true });
+      window.addEventListener('resize', resetResponsiveLayout);
+
+      resetResponsiveLayout();
+    });
+  </script>
+
+</body>
+</html>
